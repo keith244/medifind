@@ -279,15 +279,35 @@ Medifind Team
             logger.info(f"   {message[:200]}...")
             return
         
-        # Real email sending
+        # Real email sending using Django's email backend
         try:
-            from django.core.mail import EmailMessage
-            email = EmailMessage(
+            from django.core.mail import EmailMultiAlternatives
+            from django.template.loader import render_to_string
+            
+            # Create HTML version of the message
+            html_message = f"""
+            <html>
+            <body style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
+                <div style="background: linear-gradient(135deg, #3b82f6, #0ea5e9); padding: 20px; text-align: center;">
+                    <h1 style="color: white; margin: 0;">MEDIFIND</h1>
+                </div>
+                <div style="padding: 20px; background: #f8fafc; border: 1px solid #e2e8f0;">
+                    {message.replace('\n', '<br>')}
+                </div>
+                <div style="padding: 15px; text-align: center; color: #64748b; font-size: 12px;">
+                    <p>This is an automated message from MEDIFIND.</p>
+                </div>
+            </body>
+            </html>
+            """
+            
+            email = EmailMultiAlternatives(
                 subject=subject,
                 body=message,
                 from_email=self.email_from,
                 to=[to],
             )
+            email.attach_alternative(html_message, 'text/html')
             email.send(fail_silently=False)
             logger.info(f"Email sent to {to}")
         except Exception as e:

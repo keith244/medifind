@@ -62,6 +62,11 @@ class Doctor(models.Model):
     rating = models.DecimalField(max_digits=3, decimal_places=1, default=4.5)
     review_count = models.PositiveIntegerField(default=0)
     avatar_color = models.CharField(max_length=20, default='blue')
+    # Education & Credentials
+    university = models.CharField(max_length=200, blank=True, help_text="University/Medical school attended")
+    graduation_year = models.PositiveIntegerField(null=True, blank=True, help_text="Year of graduation")
+    certifications = models.TextField(blank=True, help_text="List of certifications, separated by commas")
+    license_number = models.CharField(max_length=100, blank=True, help_text="Medical license number")
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
@@ -124,3 +129,20 @@ class Appointment(models.Model):
 
     class Meta:
         ordering = ['-appointment_date', '-appointment_time']
+
+
+class Review(models.Model):
+    """Patient reviews for doctors"""
+    doctor = models.ForeignKey(Doctor, on_delete=models.CASCADE, related_name='reviews')
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='reviews')
+    rating = models.PositiveIntegerField(choices=[(i, i) for i in range(1, 6)], help_text="Rating from 1-5 stars")
+    comment = models.TextField(help_text="Patient's review comment")
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    def __str__(self):
+        return f"Review by {self.user.username} for Dr. {self.doctor.last_name} - {self.rating}★"
+
+    class Meta:
+        ordering = ['-created_at']
+        unique_together = ['doctor', 'user']  # One review per user per doctor

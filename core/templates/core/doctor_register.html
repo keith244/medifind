@@ -98,6 +98,34 @@
                  class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:border-blue-500 transition-colors bg-slate-50 focus:bg-white" />
         </div>
 
+        <h3 class="font-semibold text-slate-800 mb-4 text-sm uppercase tracking-wide">Education & Credentials</h3>
+
+        <div class="mb-4">
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">University/Medical School</label>
+          <input type="text" name="university" placeholder="University of Nairobi, School of Medicine"
+                 class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:border-blue-500 transition-colors bg-slate-50 focus:bg-white" />
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 mb-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Graduation Year</label>
+            <input type="number" name="graduation_year" min="1950" max="2026" placeholder="2015"
+                   class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:border-blue-500 transition-colors bg-slate-50 focus:bg-white" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Medical License Number</label>
+            <input type="text" name="license_number" placeholder="KMPDB/XXXXX"
+                   class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:border-blue-500 transition-colors bg-slate-50 focus:bg-white" />
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Certifications</label>
+          <input type="text" name="certifications" placeholder="Advanced Cardiac Life Support, Pediatric Advanced Life Support"
+                 class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:border-blue-500 transition-colors bg-slate-50 focus:bg-white" />
+          <p class="text-slate-400 text-xs mt-1">Separate multiple certifications with commas</p>
+        </div>
+
         <div class="mb-6">
           <label class="block text-sm font-semibold text-slate-700 mb-1.5">Bio/About</label>
           <textarea name="bio" rows="3" placeholder="Tell patients about your experience and expertise..."

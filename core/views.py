@@ -7,7 +7,7 @@ from django.db.models import Q
 from django.utils import timezone
 import datetime
 
-from .models import Doctor, Appointment, UserProfile, SPECIALTY_CHOICES, COUNTY_CHOICES
+from .models import Doctor, Appointment, UserProfile, Review, SPECIALTY_CHOICES, COUNTY_CHOICES
 from .notifications import send_appointment_notification
 
 
@@ -62,11 +62,84 @@ def doctor_list(request):
 def doctor_detail(request, pk):
     doctor = get_object_or_404(Doctor, pk=pk)
     related = Doctor.objects.filter(specialty=doctor.specialty).exclude(pk=pk)[:3]
+    reviews = doctor.reviews.all()[:10]  # Get latest 10 reviews
+    
+    # Check if current user has already reviewed this doctor
+    user_review = None
+    if request.user.is_authenticated:
+        user_review = Review.objects.filter(doctor=doctor, user=request.user).first()
+    
     context = {
         'doctor': doctor,
         'related': related,
+        'reviews': reviews,
+        'user_review': user_review,
     }
     return render(request, 'core/doctor_detail.html', context)
+
+
+@login_required
+def submit_review(request, pk):
+    """Handle review submission for a doctor"""
+    doctor = get_object_or_404(Doctor, pk=pk)
+    
+    if request.method == 'POST':
+        rating = request.POST.get('rating')
+        comment = request.POST.get('comment', '').strip()
+        
+        # Validation
+        if not rating:
+            messages.error(request, 'Please select a rating.')
+            return redirect('doctor_detail', pk=pk)
+        
+        try:
+            rating = int(rating)
+            if rating < 1 or rating > 5:
+                messages.error(request, 'Rating must be between 1 and 5 stars.')
+                return redirect('doctor_detail', pk=pk)
+        except ValueError:
+            messages.error(request, 'Invalid rating.')
+            return redirect('doctor_detail', pk=pk)
+        
+        if not comment:
+            messages.error(request, 'Please write a comment.')
+            return redirect('doctor_detail', pk=pk)
+        
+        # Check if user has already reviewed this doctor
+        existing_review = Review.objects.filter(doctor=doctor, user=request.user).first()
+        
+        if existing_review:
+            # Update existing review
+            existing_review.rating = rating
+            existing_review.comment = comment
+            existing_review.save()
+            messages.success(request, 'Your review has been updated!')
+        else:
+            # Create new review
+            Review.objects.create(
+                doctor=doctor,
+                user=request.user,
+                rating=rating,
+                comment=comment
+            )
+            messages.success(request, 'Thank you for your review!')
+        
+        # Update doctor's average rating
+        update_doctor_rating(doctor)
+        
+        return redirect('doctor_detail', pk=pk)
+    
+    return redirect('doctor_detail', pk=pk)
+
+
+def update_doctor_rating(doctor):
+    """Update doctor's average rating based on all reviews"""
+    reviews = doctor.reviews.all()
+    if reviews.exists():
+        avg_rating = sum(r.rating for r in reviews) / reviews.count()
+        doctor.rating = round(avg_rating, 1)
+        doctor.review_count = reviews.count()
+        doctor.save()
 
 
 @login_required
@@ -382,6 +455,12 @@ def doctor_register(request):
         phone = request.POST.get('phone', '').strip()
         bio = request.POST.get('bio', '').strip()
         
+        # Education & Credentials
+        university = request.POST.get('university', '').strip()
+        graduation_year = request.POST.get('graduation_year', '').strip()
+        license_number = request.POST.get('license_number', '').strip()
+        certifications = request.POST.get('certifications', '').strip()
+        
         # Validation
         if password1 != password2:
             messages.error(request, 'Passwords do not match.')
@@ -403,6 +482,14 @@ def doctor_register(request):
                 last_name=last_name,
             )
             
+            # Parse graduation year
+            grad_year = None
+            if graduation_year:
+                try:
+                    grad_year = int(graduation_year)
+                except ValueError:
+                    pass
+            
             # Create doctor profile linked to user
             Doctor.objects.create(
                 user=user,
@@ -414,6 +501,10 @@ def doctor_register(request):
                 phone=phone,
                 email=email,
                 bio=bio,
+                university=university,
+                graduation_year=grad_year,
+                license_number=license_number,
+                certifications=certifications,
                 is_verified=False,  # Requires admin approval
             )
             

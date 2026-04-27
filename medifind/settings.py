@@ -1,5 +1,9 @@
 from pathlib import Path
 import os
+from dotenv import load_dotenv
+
+# Load environment variables from .env file
+load_dotenv()
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -94,10 +98,17 @@ AFRICAS_TALKING_API_KEY = os.getenv("AFRICAS_TALKING_API_KEY")
 AFRICAS_TALKING_USERNAME = os.getenv("AFRICAS_TALKING_USERNAME")
 
 # Email
-DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "noreply@medifind.com")
-EMAIL_PROVIDER = 'smtp'  # 'log' = log only, 'smtp' = real email
-EMAIL_HOST = 'smtp.gmail.com'
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
+_default_from = os.getenv("DEFAULT_FROM_EMAIL", "")
+# Use EMAIL_HOST_USER as fallback if DEFAULT_FROM_EMAIL is incomplete
+if _default_from and "@" in _default_from:
+    DEFAULT_FROM_EMAIL = _default_from
+else:
+    DEFAULT_FROM_EMAIL = os.getenv("EMAIL_HOST_USER", "noreply@medifind.com")
+
+EMAIL_PROVIDER = os.getenv("EMAIL_PROVIDER", "log")  # 'log' = log only, 'smtp' = real email
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend' if EMAIL_PROVIDER == 'smtp' else 'django.core.mail.backends.console.EmailBackend'
+EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp.gmail.com")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True") == "True"
 EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER")  # Add your Gmail address
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD")  # Add your Gmail app password
