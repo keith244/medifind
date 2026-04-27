@@ -1,0 +1,240 @@
+{% extends 'core/base.html' %}
+{% block title %}Doctor Dashboard — MEDIFIND{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50">
+
+  <!-- Dashboard header -->
+  <div class="bg-white border-b border-slate-200 py-8">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="flex items-center gap-4">
+          <div class="w-14 h-14 avatar-{{ doctor.avatar_color }} rounded-2xl flex items-center justify-center text-white font-bold text-xl">
+            {{ doctor.get_initials }}
+          </div>
+          <div>
+            <h1 class="font-display text-2xl font-bold text-slate-900">Dr. {{ doctor.first_name }} {{ doctor.last_name }}</h1>
+            <p class="text-slate-500 text-sm">{{ doctor.get_specialty_display }} • {{ doctor.hospital }}</p>
+          </div>
+        </div>
+        <a href="/" class="btn-primary text-white font-semibold px-5 py-2.5 rounded-xl text-sm flex items-center gap-2 whitespace-nowrap">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+          Back to Home
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Stats cards -->
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-8">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5">
+        <div class="w-10 h-10 bg-gradient-to-br from-amber-500 to-orange-400 rounded-xl flex items-center justify-center mb-3">
+          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <div class="text-2xl font-display font-bold text-slate-900">{{ total_pending }}</div>
+        <div class="text-slate-500 text-xs font-medium">Pending Requests</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5">
+        <div class="w-10 h-10 btn-primary rounded-xl flex items-center justify-center mb-3">
+          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        </div>
+        <div class="text-2xl font-display font-bold text-slate-900">{{ total_confirmed }}</div>
+        <div class="text-slate-500 text-xs font-medium">Confirmed</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5">
+        <div class="w-10 h-10 bg-gradient-to-br from-teal-500 to-teal-400 rounded-xl flex items-center justify-center mb-3">
+          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+        </div>
+        <div class="text-2xl font-display font-bold text-slate-900">{{ past|length }}</div>
+        <div class="text-slate-500 text-xs font-medium">Past Appointments</div>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-slate-200 p-5">
+        <div class="w-10 h-10 bg-gradient-to-br from-violet-500 to-indigo-500 rounded-xl flex items-center justify-center mb-3">
+          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+        </div>
+        <div class="text-2xl font-display font-bold text-slate-900">{{ doctor.location|title }}</div>
+        <div class="text-slate-500 text-xs font-medium">Location</div>
+      </div>
+    </div>
+
+    <!-- Pending Appointment Requests -->
+    <div class="mb-8">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-display font-bold text-slate-900 text-lg">Appointment Requests</h2>
+        {% if pending %}
+        <span class="bg-amber-100 text-amber-700 text-xs font-semibold px-2.5 py-1 rounded-full">{{ total_pending }} pending</span>
+        {% endif %}
+      </div>
+
+      {% if pending %}
+      <div class="space-y-4">
+        {% for apt in pending %}
+        <div class="bg-white rounded-2xl border border-amber-200 border-l-4 border-l-amber-400 p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+            <!-- Patient info -->
+            <div class="flex items-center gap-4 flex-1 min-w-0">
+              <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-slate-500 to-slate-400 flex items-center justify-center text-white font-bold flex-shrink-0">
+                {{ apt.user.first_name.0|default:apt.user.username.0|upper }}{{ apt.user.last_name.0|default:"" }}
+              </div>
+              <div class="min-w-0">
+                <div class="font-display font-bold text-slate-900 truncate">
+                  {% if apt.patient_name %}{{ apt.patient_name }}{% else %}{{ apt.user.get_full_name|default:apt.user.username }}{% endif %}
+                </div>
+                <div class="text-slate-500 text-sm">{{ apt.user.email }}</div>
+                {% if apt.patient_age %}
+                <div class="text-slate-400 text-xs">Age: {{ apt.patient_age }}</div>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Date info -->
+            <div class="flex items-center gap-6 flex-shrink-0">
+              <div class="text-center">
+                <div class="text-xs text-slate-400 font-medium uppercase tracking-wide mb-0.5">Date</div>
+                <div class="font-display font-bold text-slate-900 text-sm">{{ apt.appointment_date|date:"D, M j" }}</div>
+              </div>
+              <div class="text-center">
+                <div class="text-xs text-slate-400 font-medium uppercase tracking-wide mb-0.5">Time</div>
+                <div class="font-display font-bold text-slate-900 text-sm">{{ apt.appointment_time|time:"g:i A" }}</div>
+              </div>
+              <div>
+                <span class="px-3 py-1 rounded-full text-xs font-semibold status-{{ apt.status }}">
+                  {{ apt.get_status_display }}
+                </span>
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="flex items-center gap-2 flex-shrink-0">
+              <form method="POST" action="/appointments/{{ apt.pk }}/accept/">
+                {% csrf_token %}
+                <button type="submit" class="text-xs bg-green-500 text-white px-4 py-2 rounded-lg font-medium hover:bg-green-600 transition-colors flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                  Accept
+                </button>
+              </form>
+              <form method="POST" action="/appointments/{{ apt.pk }}/decline/">
+                {% csrf_token %}
+                <button type="submit" class="text-xs border border-red-200 text-red-500 px-4 py-2 rounded-lg font-medium hover:bg-red-50 transition-colors flex items-center gap-1">
+                  <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                  Decline
+                </button>
+              </form>
+            </div>
+          </div>
+
+          {% if apt.notes %}
+          <div class="mt-3 pt-3 border-t border-slate-100">
+            <p class="text-slate-500 text-xs">📝 {{ apt.notes|truncatechars:150 }}</p>
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="bg-white rounded-2xl border border-slate-200 border-dashed p-12 text-center">
+        <div class="w-16 h-16 bg-amber-50 rounded-2xl flex items-center justify-center mx-auto mb-4">
+          <svg class="w-8 h-8 text-amber-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+        </div>
+        <h3 class="font-display font-bold text-slate-700 mb-2">No pending requests</h3>
+        <p class="text-slate-500 text-sm">New appointment requests from patients will appear here.</p>
+      </div>
+      {% endif %}
+    </div>
+
+    <!-- Confirmed Appointments -->
+    {% if confirmed %}
+    <div class="mb-8">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="font-display font-bold text-slate-900 text-lg">Upcoming Confirmed Appointments</h2>
+        <span class="bg-green-100 text-green-700 text-xs font-semibold px-2.5 py-1 rounded-full">{{ total_confirmed }} confirmed</span>
+      </div>
+
+      <div class="space-y-4">
+        {% for apt in confirmed %}
+        <div class="bg-white rounded-2xl border border-green-200 border-l-4 border-l-green-400 p-5">
+          <div class="flex flex-col sm:flex-row sm:items-center gap-4">
+            <!-- Patient info -->
+            <div class="flex items-center gap-4 flex-1 min-w-0">
+              <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-slate-500 to-slate-400 flex items-center justify-center text-white font-bold flex-shrink-0">
+                {{ apt.user.first_name.0|default:apt.user.username.0|upper }}{{ apt.user.last_name.0|default:"" }}
+              </div>
+              <div class="min-w-0">
+                <div class="font-display font-bold text-slate-900 truncate">
+                  {% if apt.patient_name %}{{ apt.patient_name }}{% else %}{{ apt.user.get_full_name|default:apt.user.username }}{% endif %}
+                </div>
+                <div class="text-slate-500 text-sm">{{ apt.user.email }}</div>
+                {% if apt.patient_age %}
+                <div class="text-slate-400 text-xs">Age: {{ apt.patient_age }}</div>
+                {% endif %}
+              </div>
+            </div>
+
+            <!-- Date info -->
+            <div class="flex items-center gap-6 flex-shrink-0">
+              <div class="text-center">
+                <div class="text-xs text-slate-400 font-medium uppercase tracking-wide mb-0.5">Date</div>
+                <div class="font-display font-bold text-slate-900 text-sm">{{ apt.appointment_date|date:"D, M j" }}</div>
+              </div>
+              <div class="text-center">
+                <div class="text-xs text-slate-400 font-medium uppercase tracking-wide mb-0.5">Time</div>
+                <div class="font-display font-bold text-slate-900 text-sm">{{ apt.appointment_time|time:"g:i A" }}</div>
+              </div>
+              <div>
+                <span class="px-3 py-1 rounded-full text-xs font-semibold status-{{ apt.status }}">
+                  {{ apt.get_status_display }}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          {% if apt.notes %}
+          <div class="mt-3 pt-3 border-t border-slate-100">
+            <p class="text-slate-500 text-xs">📝 {{ apt.notes|truncatechars:150 }}</p>
+          </div>
+          {% endif %}
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+
+    <!-- Past Appointments -->
+    {% if past %}
+    <div>
+      <h2 class="font-display font-bold text-slate-900 text-lg mb-4">Past Appointments</h2>
+      <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden">
+        <div class="divide-y divide-slate-100">
+          {% for apt in past %}
+          <div class="p-4 flex items-center gap-4 hover:bg-slate-50 transition-colors">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-slate-500 to-slate-400 flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+              {{ apt.user.first_name.0|default:apt.user.username.0|upper }}{{ apt.user.last_name.0|default:"" }}
+            </div>
+            <div class="flex-1 min-w-0">
+              <div class="font-semibold text-slate-800 text-sm truncate">
+                {% if apt.patient_name %}{{ apt.patient_name }}{% else %}{{ apt.user.get_full_name|default:apt.user.username }}{% endif %}
+              </div>
+              <div class="text-slate-400 text-xs">{{ apt.user.email }}</div>
+            </div>
+            <div class="text-right flex-shrink-0">
+              <div class="text-slate-600 text-sm font-medium">{{ apt.appointment_date|date:"M j, Y" }}</div>
+              <span class="px-2 py-0.5 rounded-full text-xs font-semibold status-{{ apt.status }}">
+                {{ apt.get_status_display }}
+              </span>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

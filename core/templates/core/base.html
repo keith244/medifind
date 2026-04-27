@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}MEDIFIND — Kenya's Trusted Doctor Platform{% endblock %}</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['DM Sans', 'sans-serif'],
+            display: ['Sora', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50:  '#eff6ff',
+              100: '#dbeafe',
+              200: '#bfdbfe',
+              300: '#93c5fd',
+              400: '#60a5fa',
+              500: '#3b82f6',
+              600: '#1d4ed8',
+              700: '#1e3a8a',
+              800: '#172554',
+              900: '#0f1729',
+            },
+            teal: {
+              400: '#2dd4bf',
+              500: '#14b8a6',
+              600: '#0d9488',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'DM Sans', sans-serif; }
+    h1,h2,h3,h4,h5 { font-family: 'Sora', sans-serif; }
+    .gradient-hero {
+      background: linear-gradient(135deg, #0f1729 0%, #1e3a8a 40%, #1d4ed8 70%, #0d9488 100%);
+    }
+    .glass-card {
+      background: rgba(255,255,255,0.07);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+    .card-hover {
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 20px 40px rgba(29,78,216,0.15);
+    }
+    .nav-blur {
+      backdrop-filter: blur(20px);
+      background: rgba(15, 23, 41, 0.92);
+    }
+    .badge-verified {
+      background: linear-gradient(135deg, #059669, #10b981);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #1d4ed8, #3b82f6);
+      transition: all 0.2s ease;
+    }
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #1e40af, #1d4ed8);
+      box-shadow: 0 8px 25px rgba(29,78,216,0.4);
+      transform: translateY(-1px);
+    }
+    .rating-star { color: #f59e0b; }
+    .specialty-pill {
+      background: linear-gradient(135deg, #eff6ff, #dbeafe);
+      border: 1px solid #bfdbfe;
+    }
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 3px rgba(59,130,246,0.15);
+    }
+    .avatar-blue { background: linear-gradient(135deg, #1d4ed8, #3b82f6); }
+    .avatar-teal { background: linear-gradient(135deg, #0d9488, #14b8a6); }
+    .avatar-indigo { background: linear-gradient(135deg, #4338ca, #6366f1); }
+    .avatar-emerald { background: linear-gradient(135deg, #059669, #10b981); }
+    .avatar-violet { background: linear-gradient(135deg, #7c3aed, #a78bfa); }
+    .avatar-rose { background: linear-gradient(135deg, #be123c, #f43f5e); }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-confirmed { background: #d1fae5; color: #065f46; }
+    .status-completed { background: #dbeafe; color: #1e40af; }
+    .status-cancelled { background: #fee2e2; color: #991b1b; }
+    .status-declined { background: #f3f4f6; color: #6b7280; }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 3px; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased">
+
+<!-- NAVBAR -->
+<nav class="nav-blur fixed top-0 left-0 right-0 z-50 border-b border-white/10">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-16">
+      <!-- Logo -->
+      <a href="/" class="flex items-center gap-2.5 group">
+        <div class="w-8 h-8 rounded-lg btn-primary flex items-center justify-center">
+          <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l7.5-7.5 7.5 7.5m-15 6l7.5-7.5 7.5 7.5" />
+          </svg>
+        </div>
+        <span class="text-white font-display font-bold text-xl tracking-tight">MEDI<span class="text-teal-400">FIND</span></span>
+      </a>
+
+      <!-- Nav Links -->
+      <div class="hidden md:flex items-center gap-8">
+        <a href="/doctors/" class="text-slate-300 hover:text-white text-sm font-medium transition-colors">Find Doctors</a>
+        <a href="/doctors/?specialty=pediatrics" class="text-slate-300 hover:text-white text-sm font-medium transition-colors">Pediatrics</a>
+        <a href="/doctors/?specialty=neonatology" class="text-slate-300 hover:text-white text-sm font-medium transition-colors">Neonatology</a>
+        {% if user.is_authenticated %}
+        <a href="/dashboard/" class="text-slate-300 hover:text-white text-sm font-medium transition-colors">Dashboard</a>
+        {% if user.doctor_profile %}
+        <a href="/doctor/" class="text-teal-400 hover:text-white text-sm font-medium transition-colors">Doctor Portal</a>
+        {% endif %}
+        {% endif %}
+      </div>
+
+      <!-- Auth -->
+      <div class="flex items-center gap-3">
+        {% if user.is_authenticated %}
+        <div class="flex items-center gap-3">
+          <a href="/profile/" class="hidden sm:flex items-center gap-2 text-slate-300 hover:text-white text-sm font-medium transition-colors">
+            <div class="w-7 h-7 avatar-blue rounded-full flex items-center justify-center text-white text-xs font-bold">
+              {{ user.first_name.0|upper }}{{ user.last_name.0|upper }}
+            </div>
+            <span>{{ user.first_name|default:user.username }}</span>
+          </a>
+          <a href="/profile/" class="text-slate-400 hover:text-white text-sm" title="Profile">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          </a>
+          <a href="/logout/" class="text-slate-400 hover:text-white text-sm transition-colors">Sign out</a>
+        </div>
+        {% else %}
+        <a href="/login/" class="text-slate-300 hover:text-white text-sm font-medium transition-colors">Sign in</a>
+        <a href="/register/" class="btn-primary text-white text-sm font-semibold px-4 py-2 rounded-lg">
+          Get Started
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- MESSAGES -->
+{% if messages %}
+<div class="fixed top-20 right-4 z-50 space-y-2 max-w-sm">
+  {% for message in messages %}
+  <div class="flex items-start gap-3 p-4 rounded-xl shadow-lg border {% if message.tags == 'error' %}bg-red-50 border-red-200 text-red-800{% else %}bg-green-50 border-green-200 text-green-800{% endif %}" 
+       x-data="{ show: true }" style="animation: slideIn 0.3s ease">
+    <div class="flex-shrink-0 mt-0.5">
+      {% if message.tags == 'error' %}
+      <svg class="w-4 h-4 text-red-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z" clip-rule="evenodd"/></svg>
+      {% else %}
+      <svg class="w-4 h-4 text-green-500" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+      {% endif %}
+    </div>
+    <p class="text-sm font-medium">{{ message }}</p>
+  </div>
+  {% endfor %}
+</div>
+<style>
+  @keyframes slideIn { from { opacity:0; transform: translateX(20px); } to { opacity:1; transform: translateX(0); } }
+</style>
+{% endif %}
+
+<!-- PAGE CONTENT -->
+<main class="pt-16">
+  {% block content %}{% endblock %}
+</main>
+
+<!-- FOOTER -->
+<footer class="bg-brand-900 text-slate-400 mt-20">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-8 mb-8">
+      <div class="md:col-span-2">
+        <div class="flex items-center gap-2.5 mb-4">
+          <div class="w-8 h-8 rounded-lg btn-primary flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l7.5-7.5 7.5 7.5m-15 6l7.5-7.5 7.5 7.5" />
+            </svg>
+          </div>
+          <span class="text-white font-display font-bold text-xl">MEDI<span class="text-teal-400">FIND</span></span>
+        </div>
+        <p class="text-sm leading-relaxed max-w-xs">Kenya's trusted platform for finding verified pediatric and specialist doctors. Connecting families with the right care.</p>
+      </div>
+      <div>
+        <h4 class="text-white font-semibold text-sm mb-3">Quick Links</h4>
+        <ul class="space-y-2 text-sm">
+          <li><a href="/doctors/" class="hover:text-white transition-colors">Find Doctors</a></li>
+          <li><a href="/register/" class="hover:text-white transition-colors">Register</a></li>
+          <li><a href="/login/" class="hover:text-white transition-colors">Sign In</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-white font-semibold text-sm mb-3">Specialties</h4>
+        <ul class="space-y-2 text-sm">
+          <li><a href="/doctors/?specialty=pediatrics" class="hover:text-white transition-colors">Pediatrics</a></li>
+          <li><a href="/doctors/?specialty=neonatology" class="hover:text-white transition-colors">Neonatology</a></li>
+          <li><a href="/doctors/?specialty=cardiology" class="hover:text-white transition-colors">Cardiology</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="border-t border-white/10 pt-6 flex flex-col sm:flex-row items-center justify-between gap-2">
+      <p class="text-xs">© 2024 MEDIFIND. Built for Kenya's families.</p>
+      <p class="text-xs">🇰🇪 Nairobi, Kenya</p>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

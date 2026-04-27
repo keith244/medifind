@@ -1,0 +1,214 @@
+ {% extends 'core/base.html' %}
+{% block title %}{{ doctor.get_full_name }} — MEDIFIND{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50">
+
+  <!-- Hero banner -->
+  <div class="gradient-hero py-12 relative overflow-hidden">
+    <div class="absolute inset-0 opacity-5" style="background-image: radial-gradient(circle, white 1px, transparent 1px); background-size: 25px 25px;"></div>
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <a href="/doctors/" class="inline-flex items-center gap-2 text-blue-300 hover:text-white text-sm font-medium mb-6 transition-colors">
+        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        Back to Doctors
+      </a>
+
+      <div class="flex flex-col sm:flex-row gap-6 items-start">
+        <div class="w-24 h-24 rounded-2xl avatar-{{ doctor.avatar_color }} flex items-center justify-center text-white font-bold text-3xl border-4 border-white/20 shadow-xl flex-shrink-0">
+          {{ doctor.get_initials }}
+        </div>
+        <div class="flex-1">
+          <div class="flex flex-wrap items-center gap-3 mb-2">
+            <h1 class="font-display text-3xl font-bold text-white">{{ doctor.get_full_name }}</h1>
+            {% if doctor.is_verified %}
+            <span class="badge-verified text-white text-xs font-semibold px-3 py-1 rounded-full flex items-center gap-1.5">
+              <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M6.267 3.455a3.066 3.066 0 001.745-.723 3.066 3.066 0 013.976 0 3.066 3.066 0 001.745.723 3.066 3.066 0 012.812 2.812c.051.643.304 1.254.723 1.745a3.066 3.066 0 010 3.976 3.066 3.066 0 00-.723 1.745 3.066 3.066 0 01-2.812 2.812 3.066 3.066 0 00-1.745.723 3.066 3.066 0 01-3.976 0 3.066 3.066 0 00-1.745-.723 3.066 3.066 0 01-2.812-2.812 3.066 3.066 0 00-.723-1.745 3.066 3.066 0 010-3.976 3.066 3.066 0 00.723-1.745 3.066 3.066 0 012.812-2.812zm7.44 5.252a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+              Verified Doctor
+            </span>
+            {% endif %}
+          </div>
+          <div class="text-teal-300 text-lg font-semibold mb-1">{{ doctor.get_specialty_display }}</div>
+          <div class="text-slate-300">{{ doctor.hospital }} · {{ doctor.get_location_display }}</div>
+          <div class="flex items-center gap-4 mt-3">
+            <div class="flex items-center gap-1.5">
+              <span class="rating-star">★★★★★</span>
+              <span class="text-white font-semibold">{{ doctor.rating }}</span>
+              <span class="text-slate-400 text-sm">({{ doctor.review_count }} reviews)</span>
+            </div>
+            <span class="text-slate-500">·</span>
+            <span class="text-slate-300 text-sm">{{ doctor.experience_years }} years experience</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content -->
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+
+      <!-- Left: Main Info -->
+      <div class="lg:col-span-2 space-y-6">
+
+        <!-- About -->
+        {% if doctor.bio %}
+        <div class="bg-white rounded-2xl border border-slate-200 p-6">
+          <h2 class="font-display font-bold text-slate-900 mb-3">About</h2>
+          <p class="text-slate-600 leading-relaxed text-sm">{{ doctor.bio }}</p>
+        </div>
+        {% endif %}
+
+        <!-- Info Grid -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6">
+          <h2 class="font-display font-bold text-slate-900 mb-4">Details</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="flex items-start gap-3 p-3 bg-slate-50 rounded-xl">
+              <div class="w-8 h-8 btn-primary rounded-lg flex items-center justify-center flex-shrink-0">
+                <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16"/></svg>
+              </div>
+              <div>
+                <div class="text-xs text-slate-400 font-medium">Hospital</div>
+                <div class="text-slate-800 font-semibold text-sm">{{ doctor.hospital }}</div>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3 p-3 bg-slate-50 rounded-xl">
+              <div class="w-8 h-8 bg-gradient-to-br from-teal-500 to-teal-400 rounded-lg flex items-center justify-center flex-shrink-0">
+                <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/></svg>
+              </div>
+              <div>
+                <div class="text-xs text-slate-400 font-medium">Location</div>
+                <div class="text-slate-800 font-semibold text-sm">{{ doctor.get_location_display }}</div>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3 p-3 bg-slate-50 rounded-xl">
+              <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-violet-500 rounded-lg flex items-center justify-center flex-shrink-0">
+                <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+              </div>
+              <div>
+                <div class="text-xs text-slate-400 font-medium">Experience</div>
+                <div class="text-slate-800 font-semibold text-sm">{{ doctor.experience_years }} years</div>
+              </div>
+            </div>
+
+            <div class="flex items-start gap-3 p-3 bg-slate-50 rounded-xl">
+              <div class="w-8 h-8 bg-gradient-to-br from-emerald-500 to-emerald-400 rounded-lg flex items-center justify-center flex-shrink-0">
+                <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+              </div>
+              <div>
+                <div class="text-xs text-slate-400 font-medium">Insurance</div>
+                <div class="text-slate-800 font-semibold text-sm">{% if doctor.accepts_insurance %}Accepted{% else %}Not accepted{% endif %}</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Availability -->
+        <div class="bg-white rounded-2xl border border-slate-200 p-6">
+  <h2 class="font-display font-bold text-slate-900 mb-4">Availability</h2>
+  <div class="flex flex-wrap gap-2">
+
+    <span class="px-4 py-2 rounded-xl text-sm font-semibold
+      {% if doctor.available_monday %}bg-blue-100 text-blue-700 border border-blue-200
+      {% else %}bg-slate-100 text-slate-400{% endif %}">Mon</span>
+
+    <span class="px-4 py-2 rounded-xl text-sm font-semibold
+      {% if doctor.available_tuesday %}bg-blue-100 text-blue-700 border border-blue-200
+      {% else %}bg-slate-100 text-slate-400{% endif %}">Tue</span>
+
+    <span class="px-4 py-2 rounded-xl text-sm font-semibold
+      {% if doctor.available_wednesday %}bg-blue-100 text-blue-700 border border-blue-200
+      {% else %}bg-slate-100 text-slate-400{% endif %}">Wed</span>
+
+    <span class="px-4 py-2 rounded-xl text-sm font-semibold
+      {% if doctor.available_thursday %}bg-blue-100 text-blue-700 border border-blue-200
+      {% else %}bg-slate-100 text-slate-400{% endif %}">Thu</span>
+
+    <span class="px-4 py-2 rounded-xl text-sm font-semibold
+      {% if doctor.available_friday %}bg-blue-100 text-blue-700 border border-blue-200
+      {% else %}bg-slate-100 text-slate-400{% endif %}">Fri</span>
+
+    <span class="px-4 py-2 rounded-xl text-sm font-semibold
+      {% if doctor.available_saturday %}bg-teal-100 text-teal-700 border border-teal-200
+      {% else %}bg-slate-100 text-slate-400{% endif %}">Sat</span>
+
+    <span class="px-4 py-2 rounded-xl text-sm font-semibold
+      {% if doctor.available_sunday %}bg-teal-100 text-teal-700 border border-teal-200
+      {% else %}bg-slate-100 text-slate-400{% endif %}">Sun</span>
+
+  </div>
+</div>
+      </div>
+
+      <!-- Right: Booking card -->
+      <div>
+        <div class="bg-white rounded-2xl border border-slate-200 p-6 sticky top-24">
+          <div class="text-center mb-5">
+            <div class="text-3xl font-display font-bold text-slate-900">KES {{ doctor.consultation_fee|floatformat:0 }}</div>
+            <div class="text-slate-500 text-sm">per consultation</div>
+          </div>
+
+          <div class="space-y-3 mb-5">
+            <div class="flex items-center justify-between text-sm py-2 border-b border-slate-100">
+              <span class="text-slate-500">Rating</span>
+              <span class="font-semibold text-slate-800">★ {{ doctor.rating }}</span>
+            </div>
+            <div class="flex items-center justify-between text-sm py-2 border-b border-slate-100">
+              <span class="text-slate-500">Experience</span>
+              <span class="font-semibold text-slate-800">{{ doctor.experience_years }} years</span>
+            </div>
+            <div class="flex items-center justify-between text-sm py-2 border-b border-slate-100">
+              <span class="text-slate-500">Insurance</span>
+              <span class="font-semibold {% if doctor.accepts_insurance %}text-green-600{% else %}text-red-500{% endif %}">
+                {% if doctor.accepts_insurance %}✓ Accepted{% else %}✗ No{% endif %}
+              </span>
+            </div>
+            <div class="flex items-center justify-between text-sm py-2">
+              <span class="text-slate-500">Status</span>
+              <span class="font-semibold {% if doctor.is_verified %}text-green-600{% else %}text-slate-500{% endif %}">
+                {% if doctor.is_verified %}✓ Verified{% else %}Pending{% endif %}
+              </span>
+            </div>
+          </div>
+
+          <a href="/doctors/{{ doctor.pk }}/book/" class="block w-full text-center btn-primary text-white font-bold py-3.5 rounded-xl text-sm">
+            Book Appointment
+          </a>
+          {% if not user.is_authenticated %}
+          <p class="text-center text-slate-400 text-xs mt-3">
+            <a href="/login/" class="text-blue-600 font-medium hover:underline">Sign in</a> to book
+          </p>
+          {% endif %}
+
+          {% if doctor.phone %}
+          <div class="mt-4 p-3 bg-slate-50 rounded-xl text-center">
+            <div class="text-xs text-slate-400 mb-0.5">Phone</div>
+            <div class="text-slate-700 font-semibold text-sm">{{ doctor.phone }}</div>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Related Doctors -->
+    {% if related %}
+    <div class="mt-10">
+      <h2 class="font-display font-bold text-slate-900 text-xl mb-5">Similar Specialists</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        {% for doc in related %}
+        <a href="/doctors/{{ doc.pk }}/" class="bg-white border border-slate-200 rounded-xl p-4 card-hover flex items-center gap-3">
+          <div class="w-12 h-12 rounded-xl avatar-{{ doc.avatar_color }} flex items-center justify-center text-white font-bold flex-shrink-0">{{ doc.get_initials }}</div>
+          <div class="min-w-0">
+            <div class="font-semibold text-slate-900 text-sm truncate">{{ doc.get_full_name }}</div>
+            <div class="text-blue-600 text-xs">{{ doc.get_specialty_display }}</div>
+            <div class="text-slate-500 text-xs">{{ doc.get_location_display }}</div>
+          </div>
+        </a>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

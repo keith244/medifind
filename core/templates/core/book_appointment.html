@@ -1,0 +1,156 @@
+{% extends 'core/base.html' %}
+{% block title %}Book with {{ doctor.get_full_name }} — MEDIFIND{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50 py-10">
+  <div class="max-w-3xl mx-auto px-4 sm:px-6">
+
+    <!-- Back link -->
+    <a href="/doctors/{{ doctor.pk }}/" class="inline-flex items-center gap-2 text-slate-500 hover:text-slate-800 text-sm font-medium mb-6 transition-colors">
+      <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+      Back to Profile
+    </a>
+
+    <!-- Page title -->
+    <div class="mb-8">
+      <span class="text-blue-600 text-xs font-semibold tracking-wide uppercase">Appointment Booking</span>
+      <h1 class="font-display text-2xl font-bold text-slate-900 mt-1">Book an Appointment</h1>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+
+      <!-- Form -->
+      <div class="lg:col-span-3">
+        <div class="bg-white rounded-2xl border border-slate-200 p-6">
+          <form method="POST">
+            {% csrf_token %}
+
+            <!-- Patient info -->
+            <div class="mb-6">
+              <h3 class="font-display font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <span class="w-6 h-6 btn-primary rounded-md flex items-center justify-center text-white text-xs font-bold">1</span>
+                Patient Information
+              </h3>
+              <div class="grid grid-cols-2 gap-4">
+                <div class="col-span-2">
+                  <label class="block text-sm font-semibold text-slate-700 mb-1.5">Patient Name</label>
+                  <input type="text" name="patient_name" placeholder="Child / Patient full name"
+                         class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:border-blue-500 transition-colors" />
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1.5">Patient Age</label>
+                  <input type="number" name="patient_age" min="0" max="120" placeholder="Age"
+                         class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:border-blue-500 transition-colors" />
+                </div>
+              </div>
+            </div>
+
+            <div class="border-t border-slate-100 my-5"></div>
+
+            <!-- Date & Time -->
+            <div class="mb-6">
+              <h3 class="font-display font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <span class="w-6 h-6 btn-primary rounded-md flex items-center justify-center text-white text-xs font-bold">2</span>
+                Date & Time
+              </h3>
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1.5">Appointment Date <span class="text-red-500">*</span></label>
+                  <input type="date" name="appointment_date" min="{{ min_date }}" max="{{ max_date }}" required
+                         class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:border-blue-500 transition-colors" />
+                </div>
+                <div>
+                  <label class="block text-sm font-semibold text-slate-700 mb-1.5">Preferred Time <span class="text-red-500">*</span></label>
+                  <select name="appointment_time" required class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:border-blue-500 transition-colors">
+                    <option value="">Select time</option>
+                    <option value="08:00">8:00 AM</option>
+                    <option value="08:30">8:30 AM</option>
+                    <option value="09:00">9:00 AM</option>
+                    <option value="09:30">9:30 AM</option>
+                    <option value="10:00">10:00 AM</option>
+                    <option value="10:30">10:30 AM</option>
+                    <option value="11:00">11:00 AM</option>
+                    <option value="11:30">11:30 AM</option>
+                    <option value="14:00">2:00 PM</option>
+                    <option value="14:30">2:30 PM</option>
+                    <option value="15:00">3:00 PM</option>
+                    <option value="15:30">3:30 PM</option>
+                    <option value="16:00">4:00 PM</option>
+                    <option value="16:30">4:30 PM</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <div class="border-t border-slate-100 my-5"></div>
+
+            <!-- Notes -->
+            <div class="mb-6">
+              <h3 class="font-display font-bold text-slate-800 mb-4 flex items-center gap-2">
+                <span class="w-6 h-6 btn-primary rounded-md flex items-center justify-center text-white text-xs font-bold">3</span>
+                Additional Notes
+              </h3>
+              <textarea name="notes" rows="4" placeholder="Describe symptoms, concerns, or any relevant medical history…"
+                        class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:border-blue-500 transition-colors resize-none"></textarea>
+            </div>
+
+            <button type="submit" class="w-full btn-primary text-white font-bold py-4 rounded-xl text-base">
+              Confirm Appointment →
+            </button>
+            <p class="text-slate-400 text-xs text-center mt-3">You'll receive confirmation after booking</p>
+          </form>
+        </div>
+      </div>
+
+      <!-- Doctor summary -->
+      <div class="lg:col-span-2">
+        <div class="bg-white rounded-2xl border border-slate-200 p-5 sticky top-24">
+          <h3 class="font-display font-semibold text-slate-700 text-sm mb-4">Booking with</h3>
+
+          <div class="flex items-center gap-3 mb-5 pb-5 border-b border-slate-100">
+            <div class="w-14 h-14 rounded-xl avatar-{{ doctor.avatar_color }} flex items-center justify-center text-white font-bold text-lg flex-shrink-0">
+              {{ doctor.get_initials }}
+            </div>
+            <div>
+              <div class="font-display font-bold text-slate-900">{{ doctor.get_full_name }}</div>
+              <div class="text-blue-600 text-sm">{{ doctor.get_specialty_display }}</div>
+              {% if doctor.is_verified %}
+              <span class="inline-flex items-center gap-1 badge-verified text-white text-xs font-semibold px-2 py-0.5 rounded-full mt-1">
+                ✓ Verified
+              </span>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="space-y-3">
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-500">Hospital</span>
+              <span class="font-medium text-slate-800 text-right max-w-[60%] leading-tight">{{ doctor.hospital }}</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-500">Location</span>
+              <span class="font-medium text-slate-800">{{ doctor.get_location_display }}</span>
+            </div>
+            <div class="flex justify-between text-sm">
+              <span class="text-slate-500">Rating</span>
+              <span class="font-medium text-slate-800">★ {{ doctor.rating }}</span>
+            </div>
+          </div>
+
+          <div class="mt-5 pt-5 border-t border-slate-100">
+            <div class="flex justify-between items-center">
+              <span class="text-slate-600 font-semibold">Consultation Fee</span>
+              <span class="font-display font-bold text-slate-900 text-lg">KES {{ doctor.consultation_fee|floatformat:0 }}</span>
+            </div>
+            {% if doctor.accepts_insurance %}
+            <div class="mt-2 p-2 bg-green-50 rounded-lg text-center">
+              <span class="text-green-700 text-xs font-semibold">✓ Insurance accepted</span>
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

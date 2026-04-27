@@ -1,0 +1,70 @@
+{% extends 'core/base.html' %}
+{% block title %}My Profile — MEDIFIND{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50 py-8">
+  <div class="max-w-2xl mx-auto px-4">
+    
+    <div class="flex items-center justify-between mb-6">
+      <h1 class="font-display text-2xl font-bold text-slate-900">My Profile</h1>
+      <a href="{% url 'edit_profile' %}" class="btn-primary px-4 py-2 rounded-lg text-sm">
+        Edit Profile
+      </a>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+      <div class="space-y-4">
+        
+        <div class="flex items-center gap-4 pb-4 border-b border-slate-100">
+          <div class="w-16 h-16 rounded-full bg-blue-100 flex items-center justify-center">
+            <span class="text-2xl font-bold text-blue-600">
+              {{ user.first_name|default:user.username|slice:"1"|upper }}{{ user.last_name|default:"" |slice:"1"|upper }}
+            </span>
+          </div>
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">
+              {{ user.get_full_name|default:user.username }}
+            </h2>
+            <p class="text-slate-500">@{{ user.username }}</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <p class="text-sm text-slate-500">Email</p>
+            <p class="font-medium text-slate-900">{{ user.email|default:"—" }}</p>
+          </div>
+          <div>
+            <p class="text-sm text-slate-500">Phone</p>
+            <p class="font-medium text-slate-900">{{ profile.phone|default:"Not set" }}</p>
+          </div>
+          <div>
+            <p class="text-sm text-slate-500">County</p>
+            <p class="font-medium text-slate-900">{{ profile.get_county|default:"—" }}</p>
+          </div>
+          <div>
+            <p class="text-sm text-slate-500">Child's Name</p>
+            <p class="font-medium text-slate-900">{{ profile.child_name|default:"—" }}</p>
+          </div>
+        </div>
+
+        {% if not profile.phone %}
+        <div class="mt-4 p-4 bg-amber-50 border border-amber-200 rounded-xl">
+          <p class="text-amber-800 text-sm">
+            ⚠️ Please add your phone number to receive SMS notifications about your appointments.
+          </p>
+        </div>
+        {% endif %}
+
+      </div>
+    </div>
+
+    <div class="mt-6">
+      <a href="{% url 'dashboard' %}" class="text-blue-600 hover:text-blue-700 font-medium">
+        ← Back to Dashboard
+      </a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

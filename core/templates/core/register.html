@@ -1,0 +1,89 @@
+{% extends 'core/base.html' %}
+{% block title %}Create Account — MEDIFIND{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-slate-50 flex items-center justify-center py-12 px-4">
+  <div class="w-full max-w-md">
+
+    <!-- Logo -->
+    <div class="text-center mb-8">
+      <a href="/" class="inline-flex items-center gap-2 mb-6">
+        <div class="w-10 h-10 rounded-xl btn-primary flex items-center justify-center">
+          <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l7.5-7.5 7.5 7.5m-15 6l7.5-7.5 7.5 7.5" />
+          </svg>
+        </div>
+        <span class="font-display font-bold text-2xl text-slate-900">MEDI<span class="text-blue-600">FIND</span></span>
+      </a>
+      <h1 class="font-display text-2xl font-bold text-slate-900">Create your account</h1>
+      <p class="text-slate-500 text-sm mt-1">Join thousands of Kenyan families on MEDIFIND</p>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 p-8 shadow-sm">
+      <form method="POST">
+        {% csrf_token %}
+
+        <div class="grid grid-cols-2 gap-4 mb-4">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">First Name</label>
+            <input type="text" name="first_name" required placeholder="Jane"
+                   class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:border-blue-500 transition-colors bg-slate-50 focus:bg-white" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Last Name</label>
+            <input type="text" name="last_name" required placeholder="Wanjiru"
+                   class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:border-blue-500 transition-colors bg-slate-50 focus:bg-white" />
+          </div>
+        </div>
+
+        <div class="mb-4">
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Email Address</label>
+          <input type="email" name="email" required placeholder="jane@example.com"
+                 class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:border-blue-500 transition-colors bg-slate-50 focus:bg-white" />
+        </div>
+
+        <div class="mb-4">
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Username</label>
+          <input type="text" name="username" required placeholder="janewanjiru"
+                 class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:border-blue-500 transition-colors bg-slate-50 focus:bg-white" />
+        </div>
+
+        <div class="mb-4">
+          <label class="block text-sm font-semibold text-slate-700 mb-1.5">Phone Number <span class="text-slate-400 font-normal">(for SMS notifications)</span></label>
+          <input type="tel" name="phone" placeholder="+254700000000"
+                 class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:border-blue-500 transition-colors bg-slate-50 focus:bg-white" />
+          <p class="text-xs text-slate-400 mt-1">We'll send appointment updates to this number</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-4 mb-6">
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Password</label>
+            <input type="password" name="password1" required placeholder="••••••••"
+                   class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:border-blue-500 transition-colors bg-slate-50 focus:bg-white" />
+          </div>
+          <div>
+            <label class="block text-sm font-semibold text-slate-700 mb-1.5">Confirm</label>
+            <input type="password" name="password2" required placeholder="••••••••"
+                   class="w-full border border-slate-200 rounded-xl px-4 py-3 text-sm focus:border-blue-500 transition-colors bg-slate-50 focus:bg-white" />
+          </div>
+        </div>
+
+        <button type="submit" class="w-full btn-primary text-white font-bold py-3.5 rounded-xl text-sm">
+          Create Account →
+        </button>
+      </form>
+
+      <div class="mt-6 text-center">
+        <p class="text-slate-500 text-sm">
+          Already have an account?
+          <a href="/login/" class="text-blue-600 font-semibold hover:text-blue-700 transition-colors">Sign in</a>
+        </p>
+      </div>
+    </div>
+
+    <p class="text-slate-400 text-xs text-center mt-4">
+      By registering, you agree to MEDIFIND's terms of service.
+    </p>
+  </div>
+</div>
+{% endblock %}
